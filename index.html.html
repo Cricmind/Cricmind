@@ -1,0 +1,374 @@
+# Quantum Cricket Scorer – Advanced Version
+
+Save this file as:
+
+```plaintext
+QuantumCricket.html
+```
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Quantum Cricket Scorer</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 15px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      color: #38bdf8;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+
+    .score {
+      font-size: 42px;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+
+    .overs {
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .players {
+      background: #334155;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    .striker {
+      color: yellow;
+      font-weight: bold;
+    }
+
+    button {
+      padding: 12px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 90px;
+    }
+
+    .run {
+      background: green;
+      color: white;
+    }
+
+    .wicket {
+      background: red;
+      color: white;
+    }
+
+    .extra {
+      background: orange;
+      color: white;
+    }
+
+    .reset {
+      background: black;
+      color: white;
+    }
+
+    .undo {
+      background: #2563eb;
+      color: white;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Quantum Cricket Scorer</h1>
+
+  <input type="text" id="team1" placeholder="Batting Team Name">
+  <input type="text" id="team2" placeholder="Bowling Team Name">
+
+  <input type="text" id="player1" placeholder="Striker Name">
+  <input type="text" id="player2" placeholder="Non-Striker Name">
+
+  <button onclick="startMatch()">Start Match</button>
+
+  <h2 id="teams"></h2>
+
+  <div class="score" id="score">0 / 0</div>
+
+  <div class="overs" id="overs">Overs: 0.0</div>
+
+  <div class="players">
+    <div id="batsman1"></div>
+    <div id="batsman2"></div>
+  </div>
+
+  <div>
+    <button class="run" onclick="addRuns(1)">1</button>
+    <button class="run" onclick="addRuns(2)">2</button>
+    <button class="run" onclick="addRuns(3)">3</button>
+    <button class="run" onclick="addRuns(4)">4</button>
+    <button class="run" onclick="addRuns(6)">6</button>
+  </div>
+
+  <div>
+    <button class="extra" onclick="wideBall()">Wide</button>
+    <button class="extra" onclick="noBall()">No Ball</button>
+    <button class="wicket" onclick="wicket()">Wicket</button>
+  </div>
+
+  <div>
+    <button class="undo" onclick="undoAction()">Undo</button>
+    <button class="reset" onclick="resetMatch()">Reset</button>
+  </div>
+
+</div>
+
+<script>
+
+let runs = 0;
+let wickets = 0;
+let balls = 0;
+
+let striker = "";
+let nonStriker = "";
+
+let strikerRuns = 0;
+let nonStrikerRuns = 0;
+
+let history = [];
+
+function startMatch() {
+
+  let team1 = document.getElementById("team1").value;
+  let team2 = document.getElementById("team2").value;
+
+  striker = document.getElementById("player1").value;
+  nonStriker = document.getElementById("player2").value;
+
+  document.getElementById("teams").innerHTML =
+    team1 + " vs " + team2;
+
+  updateScreen();
+}
+
+function saveHistory() {
+
+  history.push({
+    runs,
+    wickets,
+    balls,
+    striker,
+    nonStriker,
+    strikerRuns,
+    nonStrikerRuns
+  });
+}
+
+function updateScreen() {
+
+  document.getElementById("score").innerHTML =
+    runs + " / " + wickets;
+
+  let over = Math.floor(balls / 6);
+  let ball = balls % 6;
+
+  document.getElementById("overs").innerHTML =
+    "Overs: " + over + "." + ball;
+
+  document.getElementById("batsman1").innerHTML =
+    "🏏 <span class='striker'>" + striker + "*</span> - " + strikerRuns;
+
+  document.getElementById("batsman2").innerHTML =
+    "🏏 " + nonStriker + " - " + nonStrikerRuns;
+}
+
+function swapStrike() {
+
+  let temp = striker;
+  striker = nonStriker;
+  nonStriker = temp;
+
+  let tempRuns = strikerRuns;
+  strikerRuns = nonStrikerRuns;
+  nonStrikerRuns = tempRuns;
+}
+
+function addRuns(run) {
+
+  saveHistory();
+
+  runs += run;
+  balls++;
+
+  strikerRuns += run;
+
+  if(run % 2 !== 0) {
+    swapStrike();
+  }
+
+  if(balls % 6 === 0) {
+    swapStrike();
+  }
+
+  updateScreen();
+}
+
+function wicket() {
+
+  saveHistory();
+
+  wickets++;
+  balls++;
+
+  let newPlayer = prompt("Enter New Batsman Name");
+
+  striker = newPlayer;
+  strikerRuns = 0;
+
+  if(balls % 6 === 0) {
+    swapStrike();
+  }
+
+  updateScreen();
+}
+
+function wideBall() {
+
+  saveHistory();
+
+  runs += 1;
+
+  updateScreen();
+}
+
+function noBall() {
+
+  saveHistory();
+
+  runs += 1;
+
+  updateScreen();
+}
+
+function undoAction() {
+
+  if(history.length === 0) {
+    return;
+  }
+
+  let last = history.pop();
+
+  runs = last.runs;
+  wickets = last.wickets;
+  balls = last.balls;
+  striker = last.striker;
+  nonStriker = last.nonStriker;
+  strikerRuns = last.strikerRuns;
+  nonStrikerRuns = last.nonStrikerRuns;
+
+  updateScreen();
+}
+
+function resetMatch() {
+
+  runs = 0;
+  wickets = 0;
+  balls = 0;
+
+  strikerRuns = 0;
+  nonStrikerRuns = 0;
+
+  history = [];
+
+  updateScreen();
+}
+
+</script>
+
+</body>
+</html>
+```
+
+# How to Make It a Real Android App
+
+## Method 1 – Easiest
+
+Use:
+
+* Android Studio
+* WebView
+
+Steps:
+
+1. Install Android Studio
+2. Create Empty App
+3. Add this HTML file inside assets folder
+4. Load it using WebView
+5. Build APK
+
+## Method 2 – No Coding
+
+Use:
+
+* Capacitor
+* Cordova
+* PWABuilder
+
+These convert websites into Android apps.
+
+## Features Already Added
+
+* Team names
+* Player names
+* Strike rotation
+* Overs system
+* Wide ball
+* No ball
+* Undo button
+* Reset button
+* Mobile responsive UI
+* Dark modern design
+
+## Next Features You Can Add
+
+* Bowling statistics
+* Match history
+* Win probability
+* Required run rate
+* Tournament points table
+* Online multiplayer scoring
+* Firebase database
+* Commentary system
+* IPL style graphics
+* Player photos
+* Live streaming overlay
